@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Employee;
 use App\Models\Position;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
 
@@ -46,11 +45,13 @@ public function store(Request $request)
         'numeric' => 'Isi :attribute dengan angka'
     ];
 
-    $validator = Validator::make($request->all(), [
-        'firstName' => 'required',
-        'lastName' => 'required',
-        'email' => 'required|email',
-        'age' => 'required|numeric',
+$validator = Validator::make($request->all(), [
+    'firstName' => 'required',
+    'lastName' => 'required',
+    'email' => 'required|email',
+    'age' => 'required|numeric',
+    'position' => 'required|exists:positions,id',
+
     ], $messages);
 
     if ($validator->fails()) {
@@ -89,8 +90,7 @@ public function edit(string $id)
     $pageTitle = 'Edit Employee';
 
     $positions = Position::all();
-    $employee = Employee::find($id);
-
+$employee = Employee::findOrFail($id);
     return view('employee.edit', compact(
         'pageTitle',
         'positions',
@@ -108,12 +108,13 @@ public function update(Request $request, string $id)
         'numeric' => 'Isi :attribute dengan angka'
     ];
 
-    $validator = Validator::make($request->all(), [
-        'firstName' => 'required',
-        'lastName' => 'required',
-        'email' => 'required|email',
-        'age' => 'required|numeric',
-    ], $messages);
+$validator = Validator::make($request->all(), [
+    'firstName' => 'required',
+    'lastName' => 'required',
+    'email' => 'required|email',
+    'age' => 'required|numeric',
+    'position' => 'required|exists:positions,id',
+], $messages);
 
     if ($validator->fails()) {
         return redirect()->back()
@@ -121,7 +122,7 @@ public function update(Request $request, string $id)
             ->withInput();
     }
 
-    $employee = Employee::find($id);
+$employee = Employee::findOrFail($id);
     $employee->firstname = $request->firstName;
     $employee->lastname = $request->lastName;
     $employee->email = $request->email;
@@ -136,8 +137,7 @@ public function update(Request $request, string $id)
      */
 public function destroy(string $id)
 {
-    Employee::find($id)->delete();
-
+Employee::findOrFail($id)->delete();
     return redirect()->route('employees.index');
 }
 }

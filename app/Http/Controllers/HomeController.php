@@ -10,6 +10,6 @@ class HomeController extends Controller
     {
         $pageTitle = 'Home';
 
-        return view('home', ['pageTitle' => $pageTitle]);
+        return view('default.home', ['pageTitle' => $pageTitle]);
     }
 }
